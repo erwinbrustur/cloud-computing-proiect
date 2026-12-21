@@ -4,4 +4,4 @@ Bugs and limitations that are known but not fixed. Each item names the task in w
 
 | ID | Description | Severity | Found in | Status |
 | --- | --- | --- | --- | --- |
-| None | | | | |
+| KI-api-foundation-1 | A request the client aborts before the response finishes is not logged, because the request logger listens to `finish` | low | api-foundation | open |

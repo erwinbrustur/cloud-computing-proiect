@@ -4,7 +4,7 @@ Each item is one increment, developed as a task (see `AGENTS.md`). Status: plann
 
 | # | Slug | Increment | Stage | Status | Pull request |
 | --- | --- | --- | --- | --- | --- |
-| 1 | api-foundation | Express app built separately from the server, configuration from environment variables, request logging, `GET /api/health`, JSON responses for unknown routes and errors, lint and test setup | 1 | planned | |
+| 1 | api-foundation | Express app built separately from the server, configuration from environment variables, request logging, `GET /api/health`, JSON responses for unknown routes and errors, lint and test setup | 1 | done | [#1](https://github.com/erwinbrustur/cloud-computing-proiect/pull/1) |
 | 2 | web-foundation | Vue 3 app from create-vue (Vue Router, Pinia, Vitest, ESLint), UI library, app layout with navigation, placeholder pages, dev proxy to the API | 2 | planned | |
 | 3 | firestore-setup | Admin SDK module, data model documented, security rules (deny by default) and indexes in the repository, Firestore emulator for tests | 3 | planned | |
 | 4 | auctions-read | GET routes for categories and auctions (list, detail with bids), responsive list and detail pages | 4 | planned | |
