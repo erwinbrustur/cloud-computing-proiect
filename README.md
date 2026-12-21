@@ -6,31 +6,47 @@ A single-page web app for online auctions: users browse auctions by category, pl
 
 | Feature | Interface | Since |
 | --- | --- | --- |
-| None yet | | |
+| Health check of the API | `GET /api/health` returns 200 `{ "status": "ok" }` | api-foundation |
+| JSON errors in Romanian, with security headers (helmet) on every response | unknown route 404, invalid JSON body 400, unexpected error 500 (`{ "error": "…" }`) | api-foundation |
+| One log line per request (`GET /api/health 200 3ms`, without the query string) | API terminal | api-foundation |
 
 ## Requirements
 
-- Node.js 22 or newer, npm
+- Node.js 22.13 or newer (ESLint 10 needs it), npm
 - Git and GitHub CLI (`gh`)
 - A Firebase project with Firestore and Authentication (e-mail and password)
 
 ## Setup
 
-The packages appear with the first roadmap items; see `AGENTS.md` for the commands.
+```bash
+npm --prefix api ci
+cp api/.env.example api/.env   # optional: without .env the API uses the defaults
+```
+
+The web app (`web/`) comes with the web-foundation item; see `AGENTS.md` for all commands.
 
 ## Configuration
 
 | Setting | Meaning | Default |
 | --- | --- | --- |
-| None yet | | |
+| `PORT` (`api/.env`) | port of the API, an integer from 1 to 65535; an invalid value stops the API at startup with a message naming `PORT` | 3000 |
 
 ## Run
 
-To be described by the first increments.
+```bash
+npm --prefix api run dev
+```
+
+The API listens on `http://localhost:3000` (or `PORT`), loads `api/.env` if it exists and restarts on every change in its files; it does not reload `.env` itself.
 
 ## Test
 
-To be described by the first increments.
+```bash
+npm --prefix api test
+npm --prefix api run lint
+```
+
+Manual requests are in `api/requests.http` (VS Code REST Client, or send them with curl) against the running API; each has its expected response in a comment.
 
 ## Development workflow
 
