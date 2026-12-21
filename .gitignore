@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Environment variables: never in the repository
+.env
+.env.*
+!.env.example
+
+# Firebase service account keys: never in the repository
+*-sa.json
+*.key.json
+serviceAccount*.json
+*firebase-adminsdk*.json
+
+# Build output, coverage, caches
+dist/
+coverage/
+.firebase/
+*.log
+
+# Local agent settings
+.claude/settings.local.json
+
+# Editor and operating system
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
