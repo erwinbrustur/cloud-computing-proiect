@@ -1,0 +1,27 @@
+# Git standards
+
+Scope: branches, commits and pull requests. Rule IDs (`GIT-<n>`) are cited in plans, critiques and reviews. The rules continue the first PWCC seminar ([Git and GitHub](https://mihai-gheorghe.gitbook.io/pwcc-suport-seminar/)).
+
+## GIT-1. One branch per task
+
+The branch has the task's slug as its name (`auction-bids`) and starts from an up-to-date `main`. `main` always passes the tests.
+
+## GIT-2. Conventional Commits
+
+`<type>(<scope>): <description>`, in the imperative, lowercase: `feat(api): add bid placement endpoint`. Types: `feat`, `fix`, `test`, `refactor`, `docs`, `chore`. Scopes: `api`, `web`, `firestore`, or the area changed. Task files use `docs(<slug>): …`.
+
+## GIT-3. Small commits
+
+One logical step per commit; the tests pass after every commit.
+
+## GIT-4. Nothing secret or generated in the repository
+
+`.env` files, service account keys and `node_modules` are in `.gitignore`. `package-lock.json` is committed, and `npm ci` installs exactly the locked versions.
+
+## GIT-5. Pull requests
+
+One pull request per task, from the task branch to `main`. It is merged by a person, after the plan critique, the code review and the tests passed. Commits that were pushed are never rewritten.
+
+## GIT-6. The history shows the stages of the assignment
+
+Every mandatory stage of the assignment has at least one commit, and the work is pushed on at least five different days: the GitHub push dates are the evidence. Only task-gitops and task-doc-updates push, so a working day ends with at least one task pushed.
