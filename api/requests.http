@@ -1,0 +1,16 @@
+# Manual requests for the API (VS Code REST Client format).
+# Start the API first: npm --prefix api run dev
+
+@baseUrl = http://localhost:3000
+
+### Health check: 200 { "status": "ok" }
+GET {{baseUrl}}/api/health
+
+### Unknown route: 404 { "error": "Ruta GET /api/missing nu există" }
+GET {{baseUrl}}/api/missing
+
+### Invalid JSON body: 400 { "error": "Corpul cererii nu este un JSON valid" }
+POST {{baseUrl}}/api/health
+Content-Type: application/json
+
+{bad
