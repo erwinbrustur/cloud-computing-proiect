@@ -1,9 +1,9 @@
 ---
 task: web-foundation
 artifact: plan
-version: 1               # +1 for every revision
+version: 2               # +1 for every revision
 scope_version: 1
-answers_critique_round: 0   # the critique round this version answers; 0 for the first version
+answers_critique_round: 1   # the critique round this version answers; 0 for the first version
 ---
 
 # Plan: Web foundation
@@ -23,7 +23,8 @@ Generate `web/` with create-vue (no example code) and add Vuetify 4. `App.vue` h
 | create-vue 3.20261210.1 | `--bare` leaves `routes: []`, a one-line `App.vue`, `src/__tests__/App.spec.js` and `src/stores/counter.js` | the last one is deleted |
 | create-vue | `vitest.config.js` calls `mergeConfig(viteConfig, …)`, which needs an object | `vite.config.js` stays an object, not a function |
 | Vuetify 4.4.1 | default theme is `system`; default icons need the MDI font | set `light` and the `mdi-svg` set |
-| Vuetify | breakpoint `md` is 840 px; `useDisplay()` reads `window.innerWidth` and listens to `resize` | tests choose the width without a stub |
+| Vuetify | breakpoint `md` is 840 px; `useDisplay()` asks `window.matchMedia` when it exists, `innerWidth` only without it, and again on every `resize` | the narrow test replaces `matchMedia` |
+| jsdom 31.3.0 | has `matchMedia`, always for a 1024 px screen; setting `innerWidth` does not change it | tests see the wide layout unless `matchMedia` is replaced |
 | Vuetify | the layout uses `ResizeObserver` only if it exists | the stub expected by the scope is not needed |
 | Vuetify | `.js` files import `.css`, which Node.js cannot load | `server.deps.inline: ['vuetify']` in Vitest |
 | Vue Router 5.7.6 | a link is active when its route record is matched, not by path prefix | Licitații is not active on `/auctions/new`; no `exact` |
@@ -158,7 +159,15 @@ Vuetify renders `to` as a router link and sets `aria-current="page"` on the acti
 
 ### Step 8. Tests and checks
 
-Write the tests below, then run the commands. `App.spec.js` and `HomeView.spec.js` replace the API module with `vi.mock('@/services/api')` (`TEST-5`); `App.spec.js` mounts `App` with the real router and Vuetify plugins and calls `await router.push(…)` before each mount. The narrow test sets `window.innerWidth = 360` and dispatches `resize`; `afterEach` restores 1024 the same way and unmounts.
+Write the tests below, then run the commands. `App.spec.js` and `HomeView.spec.js` replace the API module with `vi.mock('@/services/api')` (`TEST-5`); `App.spec.js` mounts `App` with the real router and Vuetify plugins and calls `await router.push(…)` before each mount. The narrow test makes every breakpoint query fail, so Vuetify sees its smallest size:
+
+```javascript
+// jsdom always answers for a 1024 px screen; Vuetify asks again on every resize.
+vi.stubGlobal('matchMedia', () => ({ matches: false }))
+window.dispatchEvent(new Event('resize'))
+```
+
+`afterEach` unmounts, calls `vi.unstubAllGlobals()` and dispatches `resize` again, because the tests share one Vuetify instance (`TEST-4`).
 
 Commits after step 1, each with passing tests and lint: `chore(web): add Vuetify, the API proxy and lint rules` (2–4), `feat(web): add the API module` (5, T6, T7), `feat(web): add pages, routes and layout` (6, 7, the other tests).
 
@@ -175,7 +184,7 @@ Commits after step 1, each with passing tests and lint: `chore(web): add Vuetify
 | --- | --- | --- | --- | --- |
 | T1 | `App.spec.js` | on `/`, the bar shows "Licitații live" and the four links with their addresses | R3 | new |
 | T2 | `App.spec.js` | a click on Licitații shows that page; only its link has `aria-current="page"` | R3 | new |
-| T3 | `App.spec.js` | at 360 px there are no links in the bar; "Meniu" opens the drawer (`v-navigation-drawer--active`), a click on a link opens the page and closes the drawer | R4 | new |
+| T3 | `App.spec.js` | in a narrow window (stub from step 8) there are no links in the bar; "Meniu" opens the drawer (`v-navigation-drawer--active`), a click on a link opens the page and closes the drawer | R4 | new |
 | T4 | `App.spec.js` | `/auctions`, `/auctions/new`, `/login` (`it.each`) show their title and "În curând" | R5 | new |
 | T5 | `App.spec.js` | `/missing` shows "Pagina nu există" and a link to `/` in the page | R6 | new |
 | T6 | `api.spec.js` | `fetch` stub answers 404 `{ "error": "Ruta nu există" }`: `getHealth()` rejects with that message | R8 | new |
@@ -212,8 +221,11 @@ Commands (after the install, the others are independent and can run at the same 
 
 - jsdom 31 asks for Node.js `^22.22.2 || ^24.15.0 || >=26`, stricter than the 22.18 of create-vue: npm only warns; the README update states the stricter range.
 - `npm run lint` rewrites files (`--fix`): run it before `git add`, and check `git status` after it.
+- T3 replaces `matchMedia`, so it checks the switch between bar and drawer, not the 840 px limit or the real width: the browser check at 360 px covers that.
 - The four links may not fit just above 840 px: check that width in the browser too.
 
 ## Changes since the previous version
 
-Not applicable (version 1).
+| Critique | Change |
+| --- | --- |
+| C1 | Context: the `useDisplay()` row corrected, a row for jsdom 31.3.0 added. Step 8 and T3: the narrow test replaces `matchMedia` instead of setting `innerWidth`, and `afterEach` restores it. Risks: what T3 does not cover. |
