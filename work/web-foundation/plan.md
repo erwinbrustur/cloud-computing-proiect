@@ -44,14 +44,11 @@ Generate `web/` with create-vue (no example code) and add Vuetify 4. `App.vue` h
 | 9 | `web/src/views/HomeView.vue` | create | Acasă, state of the API |
 | 10 | `web/src/views/ComingSoonView.vue` | create | shared placeholder page |
 | 11 | `web/src/views/NotFoundView.vue` | create | unknown address |
-| 12 | `web/eslint.config.js` | modify | `JS-10` rules |
-| 13 | `web/vitest.config.js` | modify | inline Vuetify |
-| 14 | `web/.env.example` | create | `API_PROXY_TARGET=` |
-| 15 | `web/package.json`, `web/package-lock.json` | modified by npm | dependencies |
-| 16 | `web/src/__tests__/App.spec.js` | replace | T1–T5 |
-| 17 | `web/src/services/__tests__/api.spec.js` | create | T6, T7 |
-| 18 | `web/src/views/__tests__/HomeView.spec.js` | create | T8, T9 |
-| 19 | `web/src/stores/counter.js`, `web/README.md` | delete | example content; the project has one README |
+| 12 | `web/eslint.config.js`, `web/vitest.config.js` | modify | `JS-10` rules; inline Vuetify |
+| 13 | `web/.env.example` | create | `API_PROXY_TARGET=` |
+| 14 | `web/package.json`, `web/package-lock.json` | modified by npm | dependencies |
+| 15 | `App.spec.js`, `services/__tests__/api.spec.js`, `views/__tests__/HomeView.spec.js` | create | T1–T9; the first, in `web/src/__tests__/`, replaces the generated one |
+| 16 | `web/src/stores/counter.js`, `web/README.md` | delete | example content; the project has one README |
 
 ## Steps
 
@@ -64,7 +61,7 @@ npx --yes create-vue@3.20261210.1 web --bare --router --pinia --vitest --eslint
 npm --prefix web install
 ```
 
-Delete the files of row 19. Commit `chore(web): generate the app with create-vue`, so the generated code stays apart from ours in the history.
+Delete the files of row 16. Commit `chore(web): generate the app with create-vue`, so the generated code stays apart from ours in the history.
 
 ### Step 2. Dependencies, build and test configuration
 
@@ -90,19 +87,7 @@ In `eslint.config.js`, as the last item of the array, so nothing before it can t
 
 ### Step 4. Vuetify
 
-`src/plugins/vuetify.js` has a default export, used by `main.js` and by the tests:
-
-```javascript
-import { createVuetify } from 'vuetify'
-import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
-import { ro } from 'vuetify/locale'
-
-export default createVuetify({
-  theme: { defaultTheme: 'light' }, // the default, "system", would turn on the dark theme
-  icons: { defaultSet: 'mdi', aliases, sets: { mdi } },
-  locale: { locale: 'ro', messages: { ro } },
-})
-```
+`src/plugins/vuetify.js` exports by default `createVuetify({ … })`, used by `main.js` and by the tests, with `theme: { defaultTheme: 'light' }`, `icons: { defaultSet: 'mdi', aliases, sets: { mdi } }` (`aliases`, `mdi` from `vuetify/iconsets/mdi-svg`) and `locale: { locale: 'ro', messages: { ro } }` (`ro` from `vuetify/locale`).
 
 `main.js`: `import 'vuetify/styles'` as the first import, `app.use(vuetify)` after the router; Pinia stays installed.
 
@@ -129,8 +114,6 @@ export function getHealth() {
   return request('/health')
 }
 ```
-
-The token, methods with a body and field messages come with the tasks that need them.
 
 ### Step 6. Pages and routes
 
@@ -181,7 +164,7 @@ Commits after step 1, each with passing tests and lint: `chore(web): add Vuetify
 
 ## Interfaces and data
 
-- Screens: the routes in step 6. API used: `GET /api/health`. Data model: none.
+- Screens: the routes in step 6. Data model: none.
 - `src/services/api.js`: `getHealth()` resolves to the response body or rejects with an `Error` whose `message` is in Romanian.
 - Configuration: `API_PROXY_TARGET` in `web/.env.local`, default `http://localhost:3000`; a change needs a restart of the dev server.
 - Dependencies: `vuetify@4.4.1` (new runtime); Vue, Vue Router and Pinia are fixed by `D3`; dev: `vite-plugin-vuetify@2.1.3` and the create-vue tools.
@@ -222,14 +205,14 @@ Commands (after the install, the others are independent and can run at the same 
 ## Size
 
 - Production code: about 210 changed lines in 10 files (rows 2–11); new runtime dependencies: vuetify
-- Not in that count: about 15 lines of lint, test and example configuration (rows 12–14), and generated files
+- Not in that count: about 15 lines of lint, test and example configuration (rows 12, 13), and generated files
 - Increment budget: fits, at the limit of 10 files
 
 ## Risks
 
 - jsdom 31 asks for Node.js `^22.22.2 || ^24.15.0 || >=26`, stricter than the 22.18 of create-vue: npm only warns; the README update states the stricter range.
 - `npm run lint` rewrites files (`--fix`): run it before `git add`, and check `git status` after it.
-- A link text that breaks the bar just above 840 px: check the width 840 px too in the browser.
+- The four links may not fit just above 840 px: check that width in the browser too.
 
 ## Changes since the previous version
 
