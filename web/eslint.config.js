@@ -30,4 +30,7 @@ export default defineConfig([
   },
 
   ...pluginOxlint.buildFromOxlintConfigFile('.oxlintrc.json'),
+
+  // Last, so nothing before it turns these rules off.
+  { name: 'app/js-10', rules: { eqeqeq: 'error', 'prefer-const': 'error', 'no-var': 'error' } },
 ])
