@@ -28,7 +28,7 @@ verdict: approved   # approved | changes-requested
 | ID | Severity | Location | Finding | Rule | Required change |
 | --- | --- | --- | --- | --- | --- |
 | F1 | nit | `web/src/App.vue:13` | `menuOpen` stays `true` when the window grows past 840 px with the menu open (`v-if` removes the drawer), so the menu is open again when the window becomes narrow, for example after rotating a tablet twice. Found by reading the code, not reproduced. | - | None now; if fixed, set `menuOpen` to `false` when `mdAndUp` changes. |
-| F2 | nit | `web/src/App.vue:24` | The "Meniu" button does not tell screen readers whether the menu is open. | - | None now; if fixed, add `:aria-expanded="menuOpen"`. |
+| F2 | nit | `web/src/App.vue:23` | The "Meniu" button does not tell screen readers whether the menu is open. | - | None now; if fixed, add `:aria-expanded="menuOpen"`. |
 
 ## Previous findings
 
