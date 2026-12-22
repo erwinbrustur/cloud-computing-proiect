@@ -13,6 +13,13 @@ A single-page web app for live auctions. The Vue 3 app in `web/` calls the REST 
 | Configuration | `api/src/config.js` | `readConfig(env)`: pure function, validates `PORT` (default 3000) (api-foundation) |
 | Request logger | `api/src/middleware/request-logger.js` | one line per finished request: method, path without the query, status, duration (api-foundation) |
 | Error handling | `api/src/middleware/errors.js` | `notFound` (404) and `handleError`: fixed Romanian messages, never a library's message; 500 details only in the server log (api-foundation) |
+| Web entry point | `web/src/main.js` | creates the Vue app with Pinia, the router and Vuetify (web-foundation) |
+| Vuetify instance | `web/src/plugins/vuetify.js` | light theme, SVG icons, Romanian component texts; also used by the tests (web-foundation) |
+| Layout | `web/src/App.vue` | app name and navigation links: in the bar from 840 px, in a drawer below that (web-foundation) |
+| Router | `web/src/router/index.js` | Acasă, three placeholder pages and the "not found" page (web-foundation) |
+| Pages | `web/src/views/` | `HomeView` (state of the API), `ComingSoonView` (shared placeholder, title from the route), `NotFoundView` (web-foundation) |
+| API module | `web/src/services/api.js` | the only place that calls `fetch`; every failure becomes an `Error` with a Romanian message (web-foundation) |
+| Dev proxy | `web/vite.config.js` | in development, forwards `/api` to `API_PROXY_TARGET` (default `http://localhost:3000`) (web-foundation) |
 
 ## Data model
 
@@ -21,6 +28,8 @@ A single-page web app for live auctions. The Vue 3 app in `web/` calls the REST 
 | None yet | | |
 
 ## Main flow
+
+A page calls a function of the API module, which requests `/api/…` on the web app's own address; in development, Vite forwards it to the API. The module returns the JSON body or throws an error with the API's message, or a general one when there is no connection or the response is not JSON. The page shows the loading, success or error state.
 
 A request to the API passes, in order: the request logger, helmet, the JSON parser, the routes, `notFound` and `handleError`. The logger writes its line when the response finishes. Data flows are described by the Firestore increments.
 
@@ -40,3 +49,7 @@ A request to the API passes, in order: the request logger, helmet, the JSON pars
 | D10 | helmet on every response from the first task | `SEC-7`; the one new runtime dependency of api-foundation | api-foundation |
 | D11 | `node --watch --env-file-if-exists=.env` for development instead of nodemon | built into Node.js, runs without `.env`; it does not reload `.env` | api-foundation |
 | D12 | ESLint 10 flat config with `@eslint/js` and `globals`; Node.js 22.13 or newer | current ESLint, the format create-vue also uses; ESLint 10 needs Node `^22.13` | api-foundation |
+| D13 | Vuetify 4 as the UI library, with its built-in SVG icons | MIT; responsive bar, drawer, forms with error messages and Romanian texts included; alternatives: Bootstrap 5 and Tailwind 4 with daisyUI (more of our own code), PrimeVue 5 (no longer MIT) | web-foundation |
+| D14 | The browser requests `/api` on the web app's address; Vite forwards it in development | same origin, so the API needs no CORS (`SEC-8`); the address of the API stays out of the browser code | web-foundation |
+| D15 | One API module turns every failure into an `Error` with a Romanian message | pages show `error.message` and do not handle HTTP details (`WEB-4`) | web-foundation |
+| D16 | Pinia is installed, but there is no store yet | nothing is shared between components (`WEB-3`) | web-foundation |
