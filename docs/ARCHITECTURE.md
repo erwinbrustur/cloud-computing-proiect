@@ -9,8 +9,12 @@ A single-page web app for live auctions. The Vue 3 app in `web/` calls the REST 
 | Component | Location | Responsibility |
 | --- | --- | --- |
 | API app factory | `api/src/app.js` | `createApp({ log })` builds the Express app without listening: request logger, helmet, `express.json()`, routes, then the 404 and error handlers (api-foundation) |
-| API entry point | `api/src/server.js` | reads the configuration, exits with code 1 if it is invalid, listens on `PORT` (api-foundation) |
-| Configuration | `api/src/config.js` | `readConfig(env)`: pure function, validates `PORT` (default 3000) (api-foundation) |
+| API entry point | `api/src/server.js` | reads the configuration, exits with code 1 if it is invalid, listens on `PORT`, logs the Firestore target (api-foundation, firestore-setup) |
+| Configuration | `api/src/config.js` | `readConfig(env)`: pure function, validates `PORT` (default 3000) (api-foundation); `readFirestoreConfig(env)`: chooses the emulator or the real project (firestore-setup) |
+| Firestore module | `api/src/firestore.js` | the only module that initializes the Admin SDK (`DATA-4`); exports `db`, for the storage modules, and `target`, for the startup log (firestore-setup) |
+| Security rules | `firestore.rules` | deny every read and write from a client; the Admin SDK bypasses them (firestore-setup) |
+| Indexes | `firestore.indexes.json` | composite index `categoryId`, `endsAt` of `auctions` (firestore-setup) |
+| Firebase configuration | `firebase.json`, `.firebaserc` | database location, emulator port, default project of the deploy (firestore-setup) |
 | Request logger | `api/src/middleware/request-logger.js` | one line per finished request: method, path without the query, status, duration (api-foundation) |
 | Error handling | `api/src/middleware/errors.js` | `notFound` (404) and `handleError`: fixed Romanian messages, never a library's message; 500 details only in the server log (api-foundation) |
 | Web entry point | `web/src/main.js` | creates the Vue app with Pinia, the router and Vuetify (web-foundation) |
@@ -72,3 +76,9 @@ A request to the API passes, in order: the request logger, helmet, the JSON pars
 | D14 | The browser requests `/api` on the web app's address; Vite forwards it in development | same origin, so the API needs no CORS (`SEC-8`); the address of the API stays out of the browser code | web-foundation |
 | D15 | One API module turns every failure into an `Error` with a Romanian message | pages show `error.message` and do not handle HTTP details (`WEB-4`) | web-foundation |
 | D16 | Pinia is installed, but there is no store yet | nothing is shared between components (`WEB-3`) | web-foundation |
+| D17 | The API uses the Firestore emulator unless a key path is set; if the emulator address is set too, the emulator wins | development needs no key, and tests never reach real data; the emulator does not report missing indexes, so those are checked on the real project | firestore-setup |
+| D18 | The key file is read at startup and passed to `cert()` | a missing or invalid key stops the API at once, not at the first query; when the file is not JSON, the error names only its path (`SEC-10`) | firestore-setup |
+| D19 | Rules and indexes are in the repository and deployed with one command; the rules deny everything | `DATA-9`, `SEC-12`; the browser does not read directly from Firestore yet, and a task that needs it opens only those reads | firestore-setup |
+| D20 | "Ended" is calculated from `endsAt`, not stored as a status | always correct, without a scheduled job | firestore-setup |
+| D21 | Bids are a subcollection of the auction, not an array in it | the auction stays small, and bids can be ordered and paginated (`DATA-3`) | firestore-setup |
+| D22 | `firebase-tools` 15 and `@firebase/rules-unit-testing` 5, not the newest major versions | `firebase-tools` 16 needs Java 25 for the emulators; `rules-unit-testing` 6 needs Node.js 24.12 or newer | firestore-setup |
