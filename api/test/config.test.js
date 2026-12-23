@@ -2,7 +2,7 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { spawnSync } = require("node:child_process");
 const path = require("node:path");
-const { readConfig } = require("../src/config");
+const { readConfig, readFirestoreConfig } = require("../src/config");
 
 test("readConfig uses port 3000 without PORT and the given port otherwise", () => {
   assert.equal(readConfig({}).port, 3000);
@@ -23,4 +23,27 @@ test("the API exits with an error naming PORT when PORT is invalid", () => {
 
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /PORT/);
+});
+
+test("readFirestoreConfig uses the emulator at the default address without settings", () => {
+  assert.deepEqual(readFirestoreConfig({}), {
+    emulatorHost: "127.0.0.1:8080",
+    projectId: "demo-licitatii-live",
+  });
+});
+
+test("readFirestoreConfig uses the real project when only a key path is set", () => {
+  assert.deepEqual(readFirestoreConfig({ GOOGLE_APPLICATION_CREDENTIALS: "C:/keys/api.json" }), {
+    keyPath: "C:/keys/api.json",
+  });
+});
+
+test("readFirestoreConfig uses the emulator when both are set, so tests never reach real data", () => {
+  const config = readFirestoreConfig({
+    FIRESTORE_EMULATOR_HOST: "127.0.0.1:9090",
+    GOOGLE_APPLICATION_CREDENTIALS: "C:/keys/api.json",
+  });
+
+  assert.equal(config.emulatorHost, "127.0.0.1:9090");
+  assert.equal(config.keyPath, undefined);
 });
