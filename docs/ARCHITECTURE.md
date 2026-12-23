@@ -23,9 +23,28 @@ A single-page web app for live auctions. The Vue 3 app in `web/` calls the REST 
 
 ## Data model
 
-| Entity | Fields | Stored in |
+Cloud Firestore, modelled for the queries of the app (`DATA-3`). A field is a `string` unless a type is given; `endsAt`, `createdAt` and `updatedAt` are `Timestamp`; prices and amounts are integers in bani (`DATA-8`).
+
+| Collection | Fields | Queries it serves |
 | --- | --- | --- |
-| None yet | | |
+| `categories/{id}` | `name` | all, ordered by `name` |
+| `users/{uid}`, where `uid` is the Firebase Authentication ID | `displayName`, `createdAt` | one, by ID |
+| `auctions/{id}` | `title`, `description`, `imageUrl` (optional), `categoryId`, `categoryName`, `sellerId`, `sellerName`, `startPrice`, `currentPrice`, `bidCount` (integer), `endsAt`, `createdAt`, `updatedAt` | one, by ID; not ended, ordered by `endsAt`; the same in one category (composite index `categoryId`, `endsAt`) |
+| `auctions/{id}/bids/{id}` | `bidderId`, `bidderName`, `amount`, `createdAt` | bids of an auction, newest first |
+
+Fields that are copied or calculated, and what keeps them up to date:
+
+| Field | Source | Kept up to date by |
+| --- | --- | --- |
+| `auctions.categoryName` | `categories.name` | written with the auction; the API operation that renames a category also updates its auctions (api-writes) |
+| `auctions.sellerName`, `bids.bidderName` | `users.displayName` | written once, with the auction or the bid; no planned task changes `displayName`, and one that does must update the copies |
+| `auctions.currentPrice`, `auctions.bidCount` | `bids` | the transaction that places a bid (`DATA-5`, api-writes); at creation, `startPrice` and 0 |
+
+Rules of the model:
+
+- An auction starts when it is created and has ended when `endsAt` has passed; no status is stored.
+- A bid must be higher than `currentPrice`.
+- Amounts are in bani: 1 RON = 100.
 
 ## Main flow
 
