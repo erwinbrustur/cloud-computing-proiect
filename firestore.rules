@@ -1,0 +1,11 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Clients may not read or write anything (SEC-12). The API is not affected:
+    // the Admin SDK bypasses these rules, so it checks authorization itself (SEC-11).
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
