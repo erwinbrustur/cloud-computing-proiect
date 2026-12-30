@@ -4,7 +4,7 @@ artifact: pr
 branch: auctions-read
 base: main
 updated_commit: none     # HEAD after updating the branch from the base branch, if it was updated
-pr: not created          # the pull request's address, once created
+pr: https://github.com/erwinbrustur/cloud-computing-proiect/pull/4          # the pull request's address, once created
 ---
 
 # feat(auctions): add the list of active auctions with category filter
