@@ -11,9 +11,12 @@ A single-page web app for online auctions: users browse auctions by category, pl
 | One log line per request (`GET /api/health 200 3ms`, without the query string) | API terminal | api-foundation |
 | Layout with navigation, from 360 px up: links in the bar from 840 px, in a menu below that | every page of the web app | web-foundation |
 | Acasă, with the state of the API (loading, connected, error) | `/` | web-foundation |
-| Pages that only show their title and "În curând" for now | `/auctions`, `/auctions/new`, `/login` | web-foundation |
+| Pages that only show their title and "În curând" for now | `/auctions/new`, `/login`; `/auctions/:id` | web-foundation; auctions-read |
 | "Pagina nu există", with a link to Acasă | any unknown address of the web app | web-foundation |
-| Connection to Cloud Firestore, on the local emulator (default) or in the real project; no route uses it yet | API terminal: `Firestore: …` at startup | firestore-setup |
+| Connection to Cloud Firestore, on the local emulator (default) or in the real project | API terminal: `Firestore: …` at startup | firestore-setup |
+| All categories, in Romanian alphabetical order; no sign-in needed | `GET /api/categories` returns 200 `[{ id, name }]` | auctions-read |
+| Active auctions, ending soonest first, 12 per page, optionally of one category; no sign-in needed | `GET /api/auctions?categoryId=…&cursor=…` returns 200 `{ auctions, nextCursor }`; `nextCursor` is the `cursor` of the next page, `null` on the last one; an invalid parameter gets 400 | auctions-read |
+| Licitații: a card per active auction, category filter kept in the address, "Încarcă mai multe" | `/auctions`, `/auctions?category=<id>` | auctions-read |
 
 ## Requirements
 
@@ -53,6 +56,8 @@ npm --prefix web run dev
 Open the web app at `http://localhost:5173`. The API listens on `http://localhost:3000` (or `PORT`), loads `api/.env` if it exists and restarts on every change in its files; it does not reload `.env` itself. At startup it logs the Firestore target: the emulator or the project.
 
 The emulator listens on `127.0.0.1:8080`, with its UI on `http://127.0.0.1:4000`, and loses its data when it stops. It is not needed when the API uses the real project. The first run downloads it (about 130 MB).
+
+The emulator starts empty, so `/auctions` shows "Nu există licitații active." until you add documents to `categories` and `auctions` in its UI. The fields are in `docs/ARCHITECTURE.md`; `endsAt` must be a timestamp in the future, and document IDs may contain only letters, digits and hyphens.
 
 ## Test
 
