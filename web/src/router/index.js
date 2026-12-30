@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
+import AuctionsView from '@/views/AuctionsView.vue'
 import ComingSoonView from '@/views/ComingSoonView.vue'
 import HomeView from '@/views/HomeView.vue'
 import NotFoundView from '@/views/NotFoundView.vue'
@@ -8,12 +9,21 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     { path: '/', name: 'home', component: HomeView },
-    // TODO(TD-web-foundation-1): replace with the list of auctions.
     {
       path: '/auctions',
       name: 'auctions',
+      component: AuctionsView,
+      // A missing or repeated ?category= means all categories.
+      props: ({ query }) => ({
+        categoryId: typeof query.category === 'string' ? query.category : '',
+      }),
+    },
+    // TODO(TD-auctions-read-1): replace with the page of one auction.
+    {
+      path: '/auctions/:id',
+      name: 'auction-detail',
       component: ComingSoonView,
-      props: { title: 'Licitații' },
+      props: { title: 'Licitație' },
     },
     // TODO(TD-web-foundation-2): replace with the form that adds an auction.
     {

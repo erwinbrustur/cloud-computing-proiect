@@ -13,3 +13,5 @@ Bugs and limitations that are known but not fixed. Each item names the task in w
 | KI-firestore-setup-3 | `firebase-tools` stays at version 15 until JDK 25 is installed, and prints a Java warning at every run | low | firestore-setup | open |
 | KI-firestore-setup-4 | `npm ci` in `api/` reports 20 vulnerabilities (14 moderate, 6 high), none in the runtime dependencies (`npm audit --omit=dev` reports 0) | low | firestore-setup | open |
 | KI-firestore-setup-5 | The first query to the real project prints a deprecation warning about the `credentials` option, which `api/src` does not set | low | firestore-setup | open |
+| KI-auctions-read-1 | When only the request for categories fails, the next load of auctions clears its message, and the filters stay missing until a refresh (TD-auctions-read-F1) | low | auctions-read | open |
+| KI-auctions-read-2 | If the last auction shown is deleted before "Încarcă mai multe" is pressed, every new try gets a 400 until a refresh; not possible until auctions can be deleted (TD-auctions-read-F2) | low | auctions-read | open |

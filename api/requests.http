@@ -14,3 +14,15 @@ POST {{baseUrl}}/api/health
 Content-Type: application/json
 
 {bad
+
+### All categories, in alphabetical order: 200 [{ "id", "name" }]
+GET {{baseUrl}}/api/categories
+
+### Active auctions, ending soonest first: 200 { "auctions": [at most 12], "nextCursor": ID or null }
+GET {{baseUrl}}/api/auctions
+
+### Active auctions of a category: 200; an unknown category gives { "auctions": [], "nextCursor": null }
+GET {{baseUrl}}/api/auctions?categoryId=ceasuri
+
+### Cursor that matches no auction: 400 { "error": "Pagina cerută nu există" }
+GET {{baseUrl}}/api/auctions?cursor=missing

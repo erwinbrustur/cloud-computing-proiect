@@ -1,8 +1,9 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import vuetify from '@/plugins/vuetify'
 import router from '@/router'
+import { getAuctions, getCategories } from '@/services/api'
 import App from '../App.vue'
 
 vi.mock('@/services/api')
@@ -22,6 +23,11 @@ function useNarrowWindow() {
 }
 
 describe('App', () => {
+  beforeEach(() => {
+    getCategories.mockResolvedValue([])
+    getAuctions.mockResolvedValue({ auctions: [], nextCursor: null })
+  })
+
   afterEach(() => {
     wrapper.unmount()
     // The tests share one Vuetify instance: make it read the real window size again.
@@ -71,7 +77,7 @@ describe('App', () => {
   })
 
   it.each([
-    ['/auctions', 'Licitații'],
+    ['/auctions/a1', 'Licitație'],
     ['/auctions/new', 'Adaugă licitație'],
     ['/login', 'Autentificare'],
   ])('shows a placeholder page at %s', async (path, title) => {

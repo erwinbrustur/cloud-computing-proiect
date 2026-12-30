@@ -2,6 +2,8 @@ const express = require("express");
 const helmet = require("helmet");
 const { createRequestLogger } = require("./middleware/request-logger");
 const { notFound, handleError } = require("./middleware/errors");
+const categoriesRouter = require("./routes/categories");
+const auctionsRouter = require("./routes/auctions");
 
 // Builds the Express app without listening (API-7): the server and the tests start it.
 // `log` receives one line per request; tests pass their own function.
@@ -15,6 +17,8 @@ function createApp({ log = console.log } = {}) {
   app.use(express.json());
 
   app.get("/api/health", (req, res) => res.json({ status: "ok" }));
+  app.use("/api/categories", categoriesRouter);
+  app.use("/api/auctions", auctionsRouter);
 
   // After all routes (API-6).
   app.use(notFound);
