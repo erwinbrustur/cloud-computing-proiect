@@ -17,3 +17,15 @@ async function request(path) {
 export function getHealth() {
   return request('/health')
 }
+
+export function getCategories() {
+  return request('/categories')
+}
+
+// One page of active auctions: `{ auctions, nextCursor }`. Without a cursor, the first page.
+export function getAuctions({ categoryId, cursor }) {
+  const params = new URLSearchParams()
+  if (categoryId) params.set('categoryId', categoryId)
+  if (cursor) params.set('cursor', cursor)
+  return request(`/auctions?${params}`)
+}
